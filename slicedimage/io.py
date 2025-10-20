@@ -27,11 +27,11 @@ def infer_backend(baseurl, allow_caching=True):
     if parsed.scheme in ("http", "https"):
         backend = HttpBackend(baseurl)
     elif parsed.scheme == "file":
-        backend = DiskBackend(parsed.path)
-    else:
         raise ValueError(
                 "Unable to infer backend for url {}, please verify that baseurl points to a valid "
                 "directory or web address".format(baseurl))
+    else:
+        backend = DiskBackend(parsed.path)
 
     if allow_caching:
         # TODO: construct caching backend and return that.
