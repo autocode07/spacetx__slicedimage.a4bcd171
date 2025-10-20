@@ -156,60 +156,7 @@ class v0_0_0(object):
     VERSION = "0.0.0"
 
     class Reader(Reader):
-        def parse(self, json_doc, baseurl):
-            if CollectionKeys.CONTENTS in json_doc:
-                # this is a Collection
-                result = Collection(json_doc.get(CommonPartitionKeys.EXTRAS, None))
-                for name, relative_path_or_url in json_doc[CollectionKeys.CONTENTS].items():
-                    collection = Reader.parse_doc(relative_path_or_url, baseurl)
-                    collection._name_or_url = relative_path_or_url
-                    result.add_partition(name, collection)
-            elif TileSetKeys.TILES in json_doc:
-                imageformat = json_doc.get(TileSetKeys.DEFAULT_TILE_FORMAT, None)
-                if imageformat is not None:
-                    imageformat = ImageFormat[imageformat]
-                result = TileSet(
-                    tuple(json_doc[TileSetKeys.DIMENSIONS]),
-                    json_doc[TileSetKeys.SHAPE],
-                    json_doc.get(TileSetKeys.DEFAULT_TILE_SHAPE, None),
-                    imageformat,
-                    json_doc.get(TileSetKeys.EXTRAS, None),
-                )
-
-                for tile_doc in json_doc[TileSetKeys.TILES]:
-                    relative_path_or_url = tile_doc[TileKeys.FILE]
-                    backend, name, _ = resolve_url(relative_path_or_url, baseurl)
-
-                    tile_format_str = tile_doc.get(TileKeys.TILE_FORMAT, None)
-                    if tile_format_str:
-                        tile_format = ImageFormat[tile_format_str]
-                    else:
-                        tile_format = result.default_tile_format
-                    if tile_format is None:
-                        # Still none :(
-                        extension = os.path.splitext(name)[1].lstrip(".")
-                        tile_format = ImageFormat.find_by_extension(extension)
-
-                    tile = Tile(
-                        tile_doc[TileKeys.COORDINATES],
-                        tile_doc[TileKeys.INDICES],
-                        tile_shape=tile_doc.get(TileKeys.TILE_SHAPE, None),
-                        sha256=tile_doc.get(TileKeys.SHA256, None),
-                        extras=tile_doc.get(TileKeys.EXTRAS, None),
-                    )
-                    tile.set_source_fh_contextmanager(
-                        backend.read_file_handle_callable(name), tile_format)
-                    tile._file_or_url = relative_path_or_url
-                    result.add_tile(tile)
-            else:
-                raise ValueError(
-                        "JSON doc does not appear to be a collection partition or a tileset "
-                        "partition. JSON doc must contain either a {contents} field pointing to a "
-                        "tile manifest, or it must contain a {tiles} field that specifies a set of "
-                        "tiles.".format(
-                            contents=CollectionKeys.CONTENTS, tiles=TileSetKeys.TILES))
-
-            return result
+        pass
 
     class Writer(Writer):
         def generate_partition_document(
