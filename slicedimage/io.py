@@ -284,8 +284,8 @@ class HashFile(object):
         self.hasher = hash_constructor()
 
     def write(self, data):
+        """TODO: Implement this function"""
         self.hasher.update(data)
-        return len(data)
 
     def digest(self):
         return self.hasher.digest()
