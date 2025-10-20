@@ -46,16 +46,16 @@ def resolve_path_or_url(path_or_url, allow_caching=True):
     consisting of: a :py:class:`slicedimage.backends._base.Backend`, the basename of the object, and
     the baseurl of the object.
     """
-    try:
-        return resolve_url(path_or_url, allow_caching=allow_caching)
-    except ValueError:
-        if os.path.isfile(path_or_url):
-            return resolve_url(
-                os.path.basename(path_or_url),
-                baseurl="file://{}".format(os.path.dirname(os.path.abspath(path_or_url))),
-                allow_caching=allow_caching,
-            )
-        raise
+    parsed = urllib.parse.urlparse(path_or_url)
+    
+    if parsed.scheme:
+        # It's already a URL (has a scheme like http, https, file, etc.)
+        return _resolve_absolute_url(path_or_url, allow_caching)
+    else:
+        # It's a file path, convert to absolute path and then to file:// URL
+        absolute_path = os.path.abspath(path_or_url)
+        file_url = urllib.parse.urljoin('file:', urllib.request.pathname2url(absolute_path))
+        return _resolve_absolute_url(file_url, allow_caching)
 
 
 def _resolve_absolute_url(absolute_url, allow_caching):
