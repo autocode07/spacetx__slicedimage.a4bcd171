@@ -211,7 +211,7 @@ class v0_0_0(object):
 
             return result
 
-    class Writer(Writer):
+    class Writer():
         def generate_partition_document(
                 self,
                 partition,
