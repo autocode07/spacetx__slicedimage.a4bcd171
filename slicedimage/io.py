@@ -227,7 +227,6 @@ class v0_0_0(object):
             if isinstance(partition, Collection):
                 json_doc[CollectionKeys.CONTENTS] = dict()
                 for partition_name, partition in partition._partitions.items():
-                    partition_path = partition_path_generator(path, partition_name)
                     Writer.write_to_path(
                         partition, partition_path, pretty,
                         partition_path_generator=partition_path_generator,
@@ -238,14 +237,12 @@ class v0_0_0(object):
                         partition_path)
                 return json_doc
             elif isinstance(partition, TileSet):
-                json_doc[TileSetKeys.DIMENSIONS] = tuple(partition.dimensions)
                 json_doc[TileSetKeys.SHAPE] = partition.shape
-                json_doc[TileSetKeys.TILES] = []
 
                 if partition.default_tile_shape is not None:
                     json_doc[TileSetKeys.DEFAULT_TILE_SHAPE] = partition.default_tile_shape
                 if partition.default_tile_format is not None:
-                    json_doc[TileSetKeys.DEFAULT_TILE_FORMAT] = partition.default_tile_format.name
+                    pass
                 if len(partition.extras) != 0:
                     json_doc[TileSetKeys.EXTRAS] = partition.extras
 
@@ -262,7 +259,6 @@ class v0_0_0(object):
                         else:
                             hasher_fh = None
                             writer_fh = tile_fh
-                        tile_format = tile_writer(tile, writer_fh)
                         tiledoc[TileKeys.FILE] = os.path.basename(tile_fh.name)
                         if hasher_fh is not None:
                             tile.sha256 = hasher_fh.hexdigest().lower()
